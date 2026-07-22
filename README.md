@@ -200,7 +200,8 @@ http://localhost:3000
 # 📊 Screenshots
 
 <img width="938" height="472" alt="Screenshot 2026-07-22 214343" src="https://github.com/user-attachments/assets/90c41c69-0a8a-48da-a217-290081c9e37d" />
-<img width="926" height="386" alt="Screenshot 2026-07-22 214428" src="https://github.com/user-attachments/assets/c9d0783b-6c30-4641-9884-3bc9c94ba012" />
+<img width="926" height="254" alt="Screenshot 2026-07-22 214428" src="https://github.com/user-attachments/assets/f409982f-a5ff-48cf-9c7c-b3ce879ba61f" />
+
 
 
 # 📈 Advantages
