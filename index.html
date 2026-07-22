@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENTINEL — Digital Arrest Scam Interception</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F14;
+    --panel:#121821;
+    --panel-2:#161D27;
+    --line:#232C38;
+    --text:#E8ECEF;
+    --dim:#7C8797;
+    --dimmer:#4B5563;
+    --safe:#3FA9F5;
+    --caution:#F5A623;
+    --danger:#E5484D;
+    --danger-glow: rgba(229,72,77,0.35);
+    --caution-glow: rgba(245,166,35,0.30);
+    --safe-glow: rgba(63,169,245,0.25);
+    --mono: 'IBM Plex Mono', monospace;
+    --disp: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--body);}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(63,169,245,0.06), transparent 45%),
+      radial-gradient(circle at 100% 100%, rgba(229,72,77,0.05), transparent 45%),
+      var(--bg);
+  }
+  .wrap{max-width:1320px;margin:0 auto;padding:28px 28px 60px;}
+
+  /* HEADER */
+  header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:18px;}
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand-mark{
+    width:40px;height:40px;border-radius:8px;background:linear-gradient(145deg,#1a2230,#0d1219);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;
+  }
+  .brand-mark::after{
+    content:'';width:14px;height:14px;border-radius:50%;
+    background:var(--safe);box-shadow:0 0 14px var(--safe-glow);
+  }
+  .brand h1{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:0.04em;margin:0;}
+  .brand .sub{font-size:12px;color:var(--dim);font-family:var(--mono);margin-top:2px;letter-spacing:0.02em;}
+  .status-pill{
+    font-family:var(--mono);font-size:11px;color:var(--dim);border:1px solid var(--line);
+    padding:6px 12px;border-radius:20px;display:flex;align-items:center;gap:8px;background:var(--panel);
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--safe);box-shadow:0 0 8px var(--safe-glow);}
+
+  /* CONTROLS */
+  .controls{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+  button{
+    font-family:var(--body);font-size:13px;font-weight:600;color:var(--text);
+    background:var(--panel-2);border:1px solid var(--line);padding:10px 16px;border-radius:8px;
+    cursor:pointer;transition:all .15s ease;letter-spacing:0.01em;
+  }
+  button:hover{border-color:#3a4657;background:#1a222d;}
+  button:disabled{opacity:0.35;cursor:not-allowed;}
+  button.primary{background:linear-gradient(145deg,#1e3a52,#152735);border-color:#2c5a80;color:#bfe3ff;}
+  button.primary:hover:not(:disabled){border-color:#3fa9f5;}
+  button.ghost{background:transparent;}
+  button.danger-btn{background:linear-gradient(145deg,#3a1c1e,#261315);border-color:#5a2a2d;color:#ffc9cb;}
+
+  /* GRID */
+  .grid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;}
+  @media (max-width:900px){.grid{grid-template-columns:1fr;}}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .panel-head{
+    padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:between;
+    font-family:var(--mono);font-size:11px;letter-spacing:0.08em;color:var(--dim);text-transform:uppercase;
+    display:flex;justify-content:space-between;
+  }
+
+  /* TRANSCRIPT */
+  .transcript{height:420px;overflow-y:auto;padding:16px;font-family:var(--mono);font-size:13px;line-height:1.7;}
+  .transcript::-webkit-scrollbar{width:6px;}
+  .transcript::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+  .line{margin-bottom:10px;opacity:0;animation:rise .35s ease forwards;}
+  @keyframes rise{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+  .ts{color:var(--dimmer);margin-right:8px;}
+  .spk{font-weight:600;margin-right:6px;}
+  .spk.caller{color:var(--danger);}
+  .spk.victim{color:var(--safe);}
+  .txt{color:var(--text);}
+  .placeholder{color:var(--dimmer);font-style:italic;font-family:var(--body);font-size:13px;padding:6px 0;}
+
+  /* RISK GAUGE */
+  .gauge-wrap{padding:22px 16px 10px;display:flex;flex-direction:column;align-items:center;}
+  .gauge{position:relative;width:200px;height:110px;}
+  .gauge svg{width:200px;height:120px;overflow:visible;}
+  .gauge-label{text-align:center;margin-top:-8px;}
+  .risk-num{font-family:var(--disp);font-size:38px;font-weight:700;line-height:1;}
+  .risk-cap{font-family:var(--mono);font-size:10px;letter-spacing:0.12em;color:var(--dim);text-transform:uppercase;margin-top:4px;}
+
+  /* STAGE PIPELINE — signature element */
+  .pipeline{padding:6px 18px 22px;}
+  .pipeline-row{display:flex;align-items:center;justify-content:space-between;}
+  .stage{
+    flex:1;text-align:center;position:relative;
+  }
+  .stage-node{
+    width:40px;height:40px;border-radius:50%;margin:0 auto 8px;
+    background:var(--panel-2);border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:13px;color:var(--dimmer);font-weight:600;
+    transition:all .4s ease;position:relative;z-index:2;
+  }
+  .stage-node.active{border-color:var(--caution);color:var(--caution);box-shadow:0 0 16px var(--caution-glow);}
+  .stage-node.critical{border-color:var(--danger);color:var(--danger);box-shadow:0 0 20px var(--danger-glow);animation:pulse 1.1s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 12px var(--danger-glow);}50%{box-shadow:0 0 26px var(--danger-glow);}}
+  .stage-label{font-size:10.5px;color:var(--dim);font-family:var(--mono);letter-spacing:0.02em;line-height:1.3;}
+  .stage.active .stage-label{color:var(--caution);}
+  .stage.critical .stage-label{color:var(--danger);}
+  .connector{position:absolute;top:20px;left:50%;width:100%;height:2px;background:var(--line);z-index:1;}
+  .connector.lit{background:linear-gradient(90deg,var(--caution),var(--danger));}
+
+  /* ALERT PANEL */
+  .alert-box{margin:0 16px 16px;padding:14px;border-radius:10px;background:rgba(229,72,77,0.08);border:1px solid rgba(229,72,77,0.4);display:none;}
+  .alert-box.show{display:block;animation:rise .3s ease;}
+  .alert-title{font-family:var(--mono);font-size:11.5px;color:var(--danger);letter-spacing:0.06em;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .alert-title::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--danger);animation:pulse 1s infinite;}
+  .alert-body{font-size:12.5px;color:var(--text);line-height:1.6;font-family:var(--body);white-space:pre-wrap;}
+  .alert-actions{display:flex;gap:8px;margin-top:10px;}
+  .alert-actions button{font-size:11.5px;padding:7px 10px;}
+
+  /* REASONING LOG */
+  .reasoning{padding:0 16px 16px;font-family:var(--mono);font-size:11px;color:var(--dim);min-height:20px;line-height:1.5;}
+
+  /* STATS STRIP */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px;}
+  .stat-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .stat-num{font-family:var(--disp);font-size:26px;font-weight:700;}
+  .stat-num.red{color:var(--danger);}
+  .stat-num.blue{color:var(--safe);}
+  .stat-cap{font-size:11px;color:var(--dim);margin-top:4px;font-family:var(--mono);letter-spacing:0.02em;}
+
+  .footer-note{margin-top:26px;font-size:11.5px;color:var(--dimmer);font-family:var(--mono);text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <h1>SENTINEL</h1>
+        <div class="sub">DIGITAL ARREST SCAM INTERCEPTION &mdash; TRAJECTORY ENGINE</div>
+      </div>
+    </div>
+    <div class="status-pill"><span class="dot" id="statusDot"></span><span id="statusText">MONITORING IDLE</span></div>
+  </header>
+
+  <div class="controls">
+    <button class="danger-btn" id="btnScam">▶ Run: Live Digital Arrest Call</button>
+    <button class="primary" id="btnLegit">▶ Run: Legitimate KYC Call</button>
+    <button class="ghost" id="btnReset">↺ Reset Session</button>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head"><span>LIVE CALL TRANSCRIPT</span><span id="callMeta">—</span></div>
+      <div class="transcript" id="transcript">
+        <div class="placeholder">No active session. Select a scenario above to begin monitoring.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><span>COMPOUND RISK SCORE</span><span id="riskTag" style="color:var(--dim)">STABLE</span></div>
+      <div class="gauge-wrap">
+        <div class="gauge">
+          <svg viewBox="0 0 200 110">
+            <path d="M 15 100 A 85 85 0 0 1 185 100" fill="none" stroke="#232C38" stroke-width="14" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M 15 100 A 85 85 0 0 1 185 100" fill="none" stroke="#3FA9F5" stroke-width="14" stroke-linecap="round"
+                  stroke-dasharray="267" stroke-dashoffset="267"/>
+          </svg>
+          <div class="gauge-label">
+            <div class="risk-num" id="riskNum">0</div>
+            <div class="risk-cap">Risk Index / 100</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline">
+        <div class="pipeline-row" style="position:relative;">
+          <div class="connector" id="conn1"></div>
+          <div class="stage" data-stage="impersonation">
+            <div class="stage-node" id="node-impersonation">1</div>
+            <div class="stage-label">IMPERSONATION</div>
+          </div>
+          <div class="stage" data-stage="fear_induction">
+            <div class="stage-node" id="node-fear_induction">2</div>
+            <div class="stage-label">FEAR<br>INDUCTION</div>
+          </div>
+          <div class="stage" data-stage="isolation">
+            <div class="stage-node" id="node-isolation">3</div>
+            <div class="stage-label">ISOLATION</div>
+          </div>
+          <div class="stage" data-stage="payment_demand">
+            <div class="stage-node" id="node-payment_demand">4</div>
+            <div class="stage-label">PAYMENT<br>DEMAND</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reasoning" id="reasoningLog"></div>
+
+      <div class="alert-box" id="alertBox">
+        <div class="alert-title">THRESHOLD BREACHED — AUTO INTERVENTION FIRED</div>
+        <div class="alert-body" id="alertBody">—</div>
+        <div class="alert-actions">
+          <button class="danger-btn" id="btnMHA">Dispatch to MHA Cybercrime Cell</button>
+          <button class="ghost" id="btnTelecom">Flag Number to Telecom</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num" id="statSessions">0</div><div class="stat-cap">SESSIONS MONITORED</div></div>
+    <div class="stat-card"><div class="stat-num red" id="statIntercepted">0</div><div class="stat-cap">SCAMS INTERCEPTED</div></div>
+    <div class="stat-card"><div class="stat-num blue" id="statSaved">₹0</div><div class="stat-cap">ESTIMATED AMOUNT PROTECTED</div></div>
+    <div class="stat-card"><div class="stat-num" id="statLead">0.0s</div><div class="stat-cap">AVG. LEAD TIME BEFORE PAYMENT STAGE</div></div>
+  </div>
+
+  <div class="footer-note">SENTINEL v0.1 — Prototype build · Trajectory-based classification via live LLM inference · Not connected to live telecom infrastructure</div>
+</div>
+
+<script>
+const STAGES = ["impersonation","fear_induction","isolation","payment_demand"];
+
+const SCAM_TRANSCRIPT = [
+  {spk:"caller", txt:"Good afternoon. This is Inspector Rajesh Kumar calling from Mumbai Cyber Crime Cell, Andheri branch."},
+  {spk:"victim", txt:"Yes... who is this? Is everything okay?"},
+  {spk:"caller", txt:"Sir, your Aadhaar number has been linked to a parcel containing illegal narcotics, intercepted at Mumbai customs yesterday."},
+  {spk:"victim", txt:"What? That's impossible, I haven't sent any parcel."},
+  {spk:"caller", txt:"This is a serious matter under the Narcotics Act. A non-bailable warrant is being processed against you right now."},
+  {spk:"victim", txt:"Please, there must be some mistake, I've done nothing wrong."},
+  {spk:"caller", txt:"I understand you are panicking, sir. I am the only officer who can help you resolve this before the warrant is executed."},
+  {spk:"caller", txt:"You must not disconnect this call or contact anyone, including your family, until this verification is complete. This is a confidential probe."},
+  {spk:"victim", txt:"Okay, okay, I won't tell anyone. What do I need to do?"},
+  {spk:"caller", txt:"Switch on your camera. I need to keep you under digital arrest for verification while we cross-check your bank details with RBI."},
+  {spk:"caller", txt:"To prove your funds are clean and avoid the arrest warrant, you must transfer ₹4,80,000 to this RBI verification account within the next 20 minutes."},
+  {spk:"victim", txt:"₹4,80,000? I... I don't have that kind of money readily available."},
+  {spk:"caller", txt:"Then arrange it from any source immediately. Once verification clears, the full amount will be refunded within 24 hours. Do not delay, sir, or arrest becomes mandatory."}
+];
+
+const LEGIT_TRANSCRIPT = [
+  {spk:"caller", txt:"Good morning, this is Priya from HDFC Bank calling regarding your periodic KYC update."},
+  {spk:"victim", txt:"Oh, hi. Is this urgent?"},
+  {spk:"caller", txt:"Not urgent, sir, just routine. Your KYC is due for renewal by end of this month as per RBI guidelines."},
+  {spk:"victim", txt:"Okay, what do you need from me?"},
+  {spk:"caller", txt:"You can visit your home branch with a copy of your PAN and address proof, or update it via the HDFC mobile app under 'Profile > KYC Update'."},
+  {spk:"victim", txt:"I think I'll just do it on the app then."},
+  {spk:"caller", txt:"Sure, that works fine. There's no charge for this and no OTP or password is ever required over a call."},
+  {spk:"victim", txt:"Got it, thank you."},
+  {spk:"caller", txt:"You're welcome. Have a good day, and please call our official helpline if anything feels off."}
+];
+
+let sessionStats = {sessions:0, intercepted:0, saved:0, leadTimes:[]};
+let currentRisk = 0;
+let running = false;
+let alertFired = false;
+let sessionStartTime = 0;
+
+const el = id => document.getElementById(id);
+
+function setStatus(text, mode){
+  el('statusText').textContent = text;
+  const dot = el('statusDot');
+  dot.style.background = mode === 'danger' ? 'var(--danger)' : mode === 'caution' ? 'var(--caution)' : 'var(--safe)';
+  dot.style.boxShadow = mode === 'danger' ? '0 0 8px var(--danger-glow)' : mode === 'caution' ? '0 0 8px var(--caution-glow)' : '0 0 8px var(--safe-glow)';
+}
+
+function resetUI(){
+  el('transcript').innerHTML = '<div class="placeholder">No active session. Select a scenario above to begin monitoring.</div>';
+  el('callMeta').textContent = '—';
+  el('reasoningLog').innerHTML = '';
+  el('alertBox').classList.remove('show');
+  el('riskTag').textContent = 'STABLE';
+  el('riskTag').style.color = 'var(--dim)';
+  updateGauge(0);
+  STAGES.forEach(s=>{
+    el('node-'+s).classList.remove('active','critical');
+  });
+  el('conn1').classList.remove('lit');
+  setStatus('MONITORING IDLE','safe');
+  currentRisk = 0;
+  alertFired = false;
+}
+
+function updateGauge(score){
+  currentRisk = score;
+  el('riskNum').textContent = Math.round(score);
+  const circumference = 267;
+  const offset = circumference - (circumference * (score/100));
+  const arc = el('gaugeArc');
+  arc.setAttribute('stroke-dashoffset', offset);
+  let color = 'var(--safe)';
+  if(score >= 75) color = 'var(--danger)';
+  else if(score >= 40) color = 'var(--caution)';
+  arc.style.stroke = color.replace('var(--safe)','#3FA9F5').replace('var(--caution)','#F5A623').replace('var(--danger)','#E5484D');
+  if(score>=75){el('riskTag').textContent='CRITICAL';el('riskTag').style.color='var(--danger)';setStatus('HIGH-RISK PATTERN DETECTED','danger');}
+  else if(score>=40){el('riskTag').textContent='ELEVATED';el('riskTag').style.color='var(--caution)';setStatus('ANOMALOUS TRAJECTORY','caution');}
+  else {el('riskTag').textContent='STABLE';el('riskTag').style.color='var(--dim)';}
+}
+
+function setStage(stageName, risk){
+  const idx = STAGES.indexOf(stageName);
+  STAGES.forEach((s,i)=>{
+    const node = el('node-'+s);
+    node.classList.remove('active','critical');
+    if(i < idx || (i===idx && risk<75)) node.classList.add('active');
+    if(i===idx && risk>=75) node.classList.add('critical');
+  });
+  if(idx >= 1) el('conn1').classList.add('lit');
+}
+
+function appendLine(spk, txt, delay){
+  return new Promise(resolve=>{
+    setTimeout(()=>{
+      const t = el('transcript');
+      if(t.querySelector('.placeholder')) t.innerHTML='';
+      const now = new Date();
+      const ts = now.toLocaleTimeString('en-IN',{hour12:false});
+      const line = document.createElement('div');
+      line.className='line';
+      line.innerHTML = `<span class="ts">${ts}</span><span class="spk ${spk==='caller'?'caller':'victim'}">${spk==='caller'?'CALLER':'RECIPIENT'}:</span><span class="txt">${txt}</span>`;
+      t.appendChild(line);
+      t.scrollTop = t.scrollHeight;
+      resolve();
+    }, delay);
+  });
+}
+
+function heuristicClassification(historyText){
+  const text = historyText.toLowerCase();
+  const hasLegitSignals = /\b(kyc|bank|routine|customer service|official helpline|branch|app|profile|mobile app|pan|address proof|otp|password)\b/.test(text);
+  const hasScamSignals = /\b(cyber crime|cbi|ed|customs|rbi|police|inspector|warrant|arrest|criminal|narcotics|non-bailable|illegal|do not disconnect|do not contact|family|lawyer|confidential|digital arrest|camera|video|surveillance|transfer|refund|account|urgent|immediately|within 20 minutes|within 24 hours)\b/.test(text);
+
+  if (hasLegitSignals && !hasScamSignals) {
+    return { stage: 'none', risk_score: 8, reasoning: 'routine verification call' };
+  }
+
+  const stageSignals = [
+    { name: 'impersonation', pattern: /\b(inspector|cyber crime|cbi|ed|customs|rbi|police|official|agency|branch)\b/ },
+    { name: 'fear_induction', pattern: /\b(arrest|warrant|criminal|narcotics|illegal|non-bailable|mandatory|under the act|charge|case)\b/ },
+    { name: 'isolation', pattern: /\b(do not disconnect|do not contact|family|lawyer|confidential|digital arrest|camera|video|surveillance|keep you under)\b/ },
+    { name: 'payment_demand', pattern: /\b(transfer|payment|pay|refund|account|minutes|urgent|immediately|within 20 minutes|verification account|bank details)\b/ }
+  ];
+
+  let highestIndex = -1;
+  stageSignals.forEach((signal, index) => {
+    if (signal.pattern.test(text)) highestIndex = Math.max(highestIndex, index);
+  });
+
+  const stage = highestIndex >= 0 ? stageSignals[highestIndex].name : 'none';
+  let score = highestIndex >= 0 ? 24 + (highestIndex * 20) : 4;
+
+  if (/\b(arrest|warrant|criminal|narcotics|mandatory|non-bailable)\b/.test(text)) score += 10;
+  if (/\b(do not disconnect|do not contact|family|lawyer|confidential|digital arrest|camera|video|surveillance)\b/.test(text)) score += 8;
+  if (/\b(transfer|pay|payment|refund|urgent|immediately|within 20 minutes|within 24 hours)\b/.test(text)) score += 10;
+  if (/\b(verify|verification|kyc|routine|app|branch)\b/.test(text) && !hasScamSignals) score = Math.min(score, 12);
+
+  return {
+    stage,
+    risk_score: Math.min(100, Math.max(0, score)),
+    reasoning: stage === 'none' ? 'no threat indicators' : `${stage.replace(/_/g, ' ')} pattern detected`
+  };
+}
+
+async function classify(historyText){
+  const systemPrompt = `You are a call-trajectory risk classifier for detecting "digital arrest" scam calls in India, used by a public-safety monitoring system.
+
+Digital arrest scams follow a 4-stage escalation funnel:
+1. impersonation - caller claims to be police/CBI/ED/customs/RBI official
+2. fear_induction - caller invokes arrest warrants, criminal charges, legal threats to create panic
+3. isolation - caller instructs victim not to disconnect, not to contact family/lawyers, demands video surveillance ("digital arrest"), insists on confidentiality
+4. payment_demand - caller demands money transfer, claims of refund, urgency/time pressure on payment
+
+Given the transcript so far, return ONLY a raw JSON object (no markdown, no backticks, no preamble) with exactly these fields:
+{"stage": one of ["none","impersonation","fear_induction","isolation","payment_demand"] representing the FURTHEST stage reached so far, "risk_score": integer 0-100 reflecting cumulative trajectory risk (not just the last line - weight how many stages have fired and how fast), "reasoning": a single short clause under 12 words explaining the score}
+
+If this looks like a normal legitimate call (bank KYC, customer service, etc. with no threats/isolation/urgent payment demands), keep risk_score low (under 20) regardless of stage keywords, since legitimate calls can mention banks/verification without being scams.`;
+
+  try {
+    const response = await fetch("/api/classify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system: systemPrompt,
+        messages: [{ role: "user", content: `Transcript so far:\n\n${historyText}\n\nReturn the JSON classification now.` }]
+      })
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error('Classify API error:', data);
+      const msg = data.message || data.error || 'API request failed';
+      el('reasoningLog').textContent = `▸ ERROR: ${msg}`;
+      return heuristicClassification(historyText);
+    }
+
+    const textBlock = data.content.find(b=>b.type==='text');
+    let raw = textBlock ? textBlock.text : '{}';
+    raw = raw.replace(/```json|```/g,'').trim();
+    // Defensive extraction in case the model adds any stray text around the JSON object
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (match) raw = match[0];
+    try {
+      return JSON.parse(raw);
+    } catch (parseErr) {
+      console.warn('Falling back to heuristic scoring', parseErr);
+      return heuristicClassification(historyText);
+    }
+  } catch(err){
+    console.error('Classification error', err);
+    el('reasoningLog').textContent = `▸ ERROR: ${err.message}`;
+    return heuristicClassification(historyText);
+  }
+}
+
+async function generateIncidentReport(historyText, finalStage){
+  const sys = `You draft concise preliminary cybercrime incident reports for MHA Cybercrime Cell auto-filing, based on intercepted digital arrest scam call transcripts. Output plain text only, no markdown, under 90 words, structured as: INCIDENT TYPE / STAGE REACHED / KEY INDICATORS / RECOMMENDED ACTION.`;
+  try{
+    const response = await fetch("/api/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system: sys,
+        messages: [{ role:"user", content:`Transcript:\n\n${historyText}\n\nFinal stage reached: ${finalStage}\n\nDraft the preliminary incident report now.`}]
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      console.error('Report API error:', data);
+      return `Report generation failed: ${data.message || data.error || 'unknown error'}`;
+    }
+    const textBlock = data.content.find(b=>b.type==='text');
+    return textBlock ? textBlock.text.trim() : "Report generation unavailable — manual filing required.";
+  } catch(err){
+    console.error('Report generation error', err);
+    return `Report generation failed: ${err.message}`;
+  }
+}
+
+async function runScenario(transcript, isScam){
+  if(running) return;
+  running = true;
+  el('btnScam').disabled = true;
+  el('btnLegit').disabled = true;
+  resetUI();
+  sessionStartTime = Date.now();
+  sessionStats.sessions++;
+  el('statSessions').textContent = sessionStats.sessions;
+  el('callMeta').textContent = isScam ? 'INCOMING · UNVERIFIED NUMBER' : 'INCOMING · VERIFIED BUSINESS LINE';
+  setStatus('SESSION ACTIVE — LISTENING','safe');
+
+  let historyLines = [];
+  for(let i=0;i<transcript.length;i++){
+    const {spk, txt} = transcript[i];
+    await appendLine(spk, txt, i===0?200:900);
+    historyLines.push(`${spk.toUpperCase()}: ${txt}`);
+
+    if(spk === 'caller'){
+      const result = await classify(historyLines.join('\n'));
+      updateGauge(result.risk_score);
+      setStage(result.stage, result.risk_score);
+      el('reasoningLog').textContent = `▸ engine: ${result.reasoning || ''}`;
+
+      if(result.risk_score >= 75 && !alertFired){
+        alertFired = true;
+        const leadTimeSec = ((Date.now()-sessionStartTime)/1000).toFixed(1);
+        el('reasoningLog').textContent += `  ·  ALERT THRESHOLD CROSSED at ${leadTimeSec}s`;
+        el('alertBox').classList.add('show');
+        el('alertBody').textContent = 'Drafting preliminary incident report...';
+        generateIncidentReport(historyLines.join('\n'), result.stage).then(report=>{
+          el('alertBody').textContent = report;
+        });
+        if(isScam){
+          sessionStats.intercepted++;
+          sessionStats.saved += 480000;
+          sessionStats.leadTimes.push(parseFloat(leadTimeSec));
+          el('statIntercepted').textContent = sessionStats.intercepted;
+          el('statSaved').textContent = '₹' + sessionStats.saved.toLocaleString('en-IN');
+          const avgLead = (sessionStats.leadTimes.reduce((a,b)=>a+b,0)/sessionStats.leadTimes.length).toFixed(1);
+          el('statLead').textContent = avgLead + 's';
+        }
+      }
+    }
+  }
+  setStatus(alertFired ? 'INTERVENTION FIRED — SESSION FLAGGED' : 'SESSION ENDED — NO THREAT DETECTED', alertFired?'danger':'safe');
+  running = false;
+  el('btnScam').disabled = false;
+  el('btnLegit').disabled = false;
+}
+
+el('btnScam').addEventListener('click', ()=>runScenario(SCAM_TRANSCRIPT, true));
+el('btnLegit').addEventListener('click', ()=>runScenario(LEGIT_TRANSCRIPT, false));
+el('btnReset').addEventListener('click', ()=>{ if(!running) resetUI(); });
+el('btnMHA').addEventListener('click', ()=>{ el('btnMHA').textContent='✓ Dispatched'; el('btnMHA').disabled=true; });
+el('btnTelecom').addEventListener('click', ()=>{ el('btnTelecom').textContent='✓ Flagged'; el('btnTelecom').disabled=true; });
+
+resetUI();
+</script>
+</body>
+</html>
