@@ -199,23 +199,9 @@ http://localhost:3000
 
 # 📊 Screenshots
 
-## Dashboard
+<img width="938" height="472" alt="Screenshot 2026-07-22 214343" src="https://github.com/user-attachments/assets/90c41c69-0a8a-48da-a217-290081c9e37d" />
+<img width="926" height="386" alt="Screenshot 2026-07-22 214428" src="https://github.com/user-attachments/assets/c9d0783b-6c30-4641-9884-3bc9c94ba012" />
 
-> *(Insert Screenshot Here)*
-
----
-
-## Live Scam Detection
-
-> *(Insert Screenshot Here)*
-
----
-
-## Incident Report
-
-> *(Insert Screenshot Here)*
-
----
 
 # 📈 Advantages
 
@@ -270,11 +256,7 @@ The solution is designed to support future integration with telecom providers, b
 - RBI Cyber Safety Guidelines
 - National Cyber Crime Reporting Portal
 - OWASP Social Engineering Prevention Guide
-
----
-
-ET AI Hackathon 2026
-
+- 
 ---
 
 ⭐ If you found this project interesting, consider giving the repository a star!
